@@ -167,11 +167,12 @@ pipeline {
                         export COMPOSE_PROJECT_NAME=${project}
                         export IMAGE_TAG="\${image_tag}"
 
-                        echo "🛑 Derrubando containers antigos..."
-                        docker compose -f docker-compose-prod.yml down --remove-orphans || true
-
                         echo "🐳 Construindo produção..."
                         docker compose -f docker-compose-prod.yml build --no-cache
+                        docker compose -f docker-compose-prod.yml run --rm --no-deps -T --entrypoint /bin/sh backend -ec 'if [ "\${OPENBAO_SECRETS_REQUIRED:-0}" = "1" ]; then test -f /run/openbao-ready/.ready; for name in app_key database_url jwt_secret mercado_pago_access_token mercado_pago_webhook_secret smtp_password; do test -s "/run/secrets/\$name" || exit 1; done; fi'
+
+                        echo "🛑 Derrubando containers antigos..."
+                        docker compose -f docker-compose-prod.yml down --remove-orphans || true
 
                         echo "🚀 Subindo produção..."
                         if ! docker compose -f docker-compose-prod.yml up -d --remove-orphans --wait --wait-timeout 180; then
@@ -216,11 +217,12 @@ pipeline {
                         export COMPOSE_PROJECT_NAME=${project}-dev
                         export IMAGE_TAG="\${image_tag}"
 
-                        echo "🛑 Derrubando containers antigos..."
-                        docker compose -f docker-compose.yml down --remove-orphans || true
-
                         echo "🐳 Construindo dev..."
                         docker compose -f docker-compose.yml build --no-cache
+                        docker compose -f docker-compose.yml run --rm --no-deps -T --entrypoint /bin/sh backend -ec 'if [ "\${OPENBAO_SECRETS_REQUIRED:-0}" = "1" ]; then test -f /run/openbao-ready/.ready; for name in app_key database_url jwt_secret mercado_pago_access_token mercado_pago_webhook_secret smtp_password; do test -s "/run/secrets/\$name" || exit 1; done; fi'
+
+                        echo "🛑 Derrubando containers antigos..."
+                        docker compose -f docker-compose.yml down --remove-orphans || true
 
                         echo "🚀 Subindo dev..."
                         if ! docker compose -f docker-compose.yml up -d --remove-orphans --wait --wait-timeout 180; then

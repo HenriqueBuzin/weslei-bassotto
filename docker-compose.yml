@@ -56,6 +56,7 @@ services:
       - SMTP_USE_SSL=${SMTP_USE_SSL}
       - SMTP_USER=${SMTP_USER}
       - SMTP_FROM=${SMTP_FROM}
+      - OPENBAO_SECRETS_REQUIRED=${OPENBAO_SECRETS_REQUIRED:-0}
       - APP_KEY_FILE=/run/secrets/app_key
       - DATABASE_URL_FILE=/run/secrets/database_url
       - JWT_SECRET_FILE=/run/secrets/jwt_secret
@@ -79,6 +80,12 @@ services:
       # Keeps the container's Linux vendor tree out of the host's, which the
       # bind mount would otherwise shadow.
       - api_vendor:/app/vendor
+      - type: bind
+        source: ${SECRETS_DIR}
+        target: /run/openbao-ready
+        read_only: true
+        bind:
+          create_host_path: false
     healthcheck:
       # Deliberately free of dollar signs: compose would read them as its own
       # variables and blank them out before the shell ever sees them.
@@ -149,6 +156,7 @@ services:
       - SMTP_USE_SSL=${SMTP_USE_SSL}
       - SMTP_USER=${SMTP_USER}
       - SMTP_FROM=${SMTP_FROM}
+      - OPENBAO_SECRETS_REQUIRED=${OPENBAO_SECRETS_REQUIRED:-0}
       - APP_KEY_FILE=/run/secrets/app_key
       - DATABASE_URL_FILE=/run/secrets/database_url
       - JWT_SECRET_FILE=/run/secrets/jwt_secret
@@ -172,6 +180,12 @@ services:
       # Keeps the container's Linux vendor tree out of the host's, which the
       # bind mount would otherwise shadow.
       - api_vendor:/app/vendor
+      - type: bind
+        source: ${SECRETS_DIR}
+        target: /run/openbao-ready
+        read_only: true
+        bind:
+          create_host_path: false
     healthcheck:
       test: ["CMD", "php", "artisan", "platform:health"]
       interval: 30s

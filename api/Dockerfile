@@ -52,6 +52,9 @@ RUN test -n "$API_PORT" || (echo "Defina --build-arg API_PORT" && exit 1)
 ENV API_PORT=${API_PORT}
 EXPOSE ${API_PORT}
 
+COPY --chmod=0555 scripts/await-runtime-secrets.sh /usr/local/bin/await-runtime-secrets
+ENTRYPOINT ["/usr/local/bin/await-runtime-secrets"]
+
 # PHP is interpreted, so the bind mounted source reloads on every request.
 CMD ["sh","-lc",": ${API_PORT:?Defina API_PORT}; \
     composer install --no-interaction; \
@@ -108,6 +111,9 @@ ARG API_PORT
 RUN test -n "$API_PORT" || (echo "Defina --build-arg API_PORT" && exit 1)
 ENV API_PORT=${API_PORT}
 EXPOSE ${API_PORT}
+
+COPY --chmod=0555 scripts/await-runtime-secrets.sh /usr/local/bin/await-runtime-secrets
+ENTRYPOINT ["/usr/local/bin/await-runtime-secrets"]
 
 # Caddy talks FastCGI to this port; route/config caches are built at boot so the
 # runtime secrets are already mounted.

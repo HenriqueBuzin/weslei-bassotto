@@ -1,2 +1,3 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+api/scripts/await-runtime-secrets.sh text eol=lf
